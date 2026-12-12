@@ -1,0 +1,4 @@
+name: hermex-mcp-apps
+version: "0.1.0"
+description: MCP Apps resources and tool calls for Hermex. Tool calls use Hermes's trust gate.
+author: ofekbenshitrit

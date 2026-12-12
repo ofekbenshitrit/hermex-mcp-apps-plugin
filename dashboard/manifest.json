@@ -1,0 +1,12 @@
+{
+  "name": "hermex-mcp-apps",
+  "label": "MCP Apps",
+  "description": "MCP Apps routes for Hermex",
+  "version": "0.1.0",
+  "tab": {
+    "path": "/hermex-mcp-apps",
+    "hidden": true
+  },
+  "entry": "dist/index.js",
+  "api": "plugin_api.py"
+}
