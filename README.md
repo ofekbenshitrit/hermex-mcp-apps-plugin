@@ -27,7 +27,7 @@ Routes are mounted at `/api/plugins/hermex-mcp-apps/` when the dashboard loads t
 | Method | Path | Body |
 | --- | --- | --- |
 | GET | `/capabilities` | `{plugin_version, routes}` |
-| GET | `/apps?server=` | Tools on that server that declare a `ui://` resource |
+| GET | `/apps` | Tools on every allowlisted server that declare a `ui://` resource. `?server=` limits the list to one server. A server that is not connected is skipped when the query is omitted. |
 | POST | `/resources/read` | `{server, uri}` for a `ui://` document of type `text/html;profile=mcp-app` |
 | POST | `/tools/call` | `{server, name, arguments}` |
 

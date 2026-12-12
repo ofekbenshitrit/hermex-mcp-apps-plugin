@@ -13,6 +13,7 @@ from hermex_mcp_apps.host import (
     default_invoke,
     default_reader,
     list_apps,
+    list_catalog,
     read_app,
 )
 from hermex_mcp_apps.policy import HostError
@@ -44,8 +45,11 @@ def capabilities() -> dict:
 
 
 @router.get("/apps")
-def apps(server: str) -> dict:
-    return _run(lambda: list_apps(server, allowlist=default_allowlist(), connected=default_connected))
+def apps(server: str | None = None) -> dict:
+    allowed = default_allowlist()
+    if server is None:
+        return _run(lambda: list_catalog(allowlist=allowed, connected=default_connected))
+    return _run(lambda: list_apps(server, allowlist=allowed, connected=default_connected))
 
 
 @router.post("/resources/read")

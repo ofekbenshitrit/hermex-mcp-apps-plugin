@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from hermex_mcp_apps.host import call_tool, list_apps, read_app
+from hermex_mcp_apps.host import call_tool, list_apps, list_catalog, read_app
 from hermex_mcp_apps.policy import HostError, allowlist_from_config, handler_envelope, is_app_mime, resource_uri
 
 
@@ -40,6 +40,19 @@ class HostTests(unittest.TestCase):
             "readOnly": False,
             "resourceUri": "ui://counter/app",
         }])
+
+    def test_catalog_skips_a_server_that_is_not_connected(self) -> None:
+        live = SimpleNamespace(session=object(), _tools=[
+            SimpleNamespace(name="increment", description="", meta={"ui": {"resourceUri": "ui://counter/app"}}, annotations={}),
+        ])
+
+        def connected(name: str):
+            if name == "down":
+                return None
+            return live
+
+        catalog = list_catalog(allowlist=["down", "mail"], connected=connected)
+        self.assertEqual([tool["server"] for tool in catalog["tools"]], ["mail"])
 
     def test_denied_server_never_connects(self) -> None:
         def connected(name: str):

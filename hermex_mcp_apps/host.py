@@ -20,6 +20,18 @@ Connected = Callable[[str], Any]
 Reader = Callable[[Any, str], Any]
 
 
+def list_catalog(*, allowlist: list[str], connected: Connected) -> dict[str, Any]:
+    tools = []
+    for server in allowlist:
+        try:
+            listed = list_apps(server, allowlist=allowlist, connected=connected)
+        except HostError:
+            continue
+        for tool in listed["tools"]:
+            tools.append({**tool, "server": server})
+    return {"tools": tools}
+
+
 def list_apps(server: str, *, allowlist: list[str], connected: Connected) -> dict[str, Any]:
     require_allowed(server, allowlist)
     task = _connected_task(server, connected)
