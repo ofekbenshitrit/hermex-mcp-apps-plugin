@@ -79,6 +79,19 @@ class HostTests(unittest.TestCase):
         self.assertEqual(body["contents"][0]["text"], "<p>count</p>")
         self.assertEqual(body["meta"]["ui"]["csp"]["connectDomains"], ["https://cdn.example"])
 
+    def test_read_takes_csp_from_the_content_block(self) -> None:
+        task = SimpleNamespace(session=object(), _tools=[])
+        result = SimpleNamespace(
+            contents=[SimpleNamespace(
+                text="<p>globe</p>",
+                mime_type="text/html;profile=mcp-app",
+                meta={"ui": {"csp": {"resourceDomains": ["https://cesium.com"]}}},
+            )],
+            meta=None,
+        )
+        body = read_app("mail", "ui://counter/app", allowlist=["mail"], connected=lambda name: task, reader=lambda task, uri: result)
+        self.assertEqual(body["meta"]["ui"]["csp"]["resourceDomains"], ["https://cesium.com"])
+
     def test_read_rejects_http_uris(self) -> None:
         def connected(name: str):
             raise AssertionError(name)
