@@ -125,6 +125,19 @@ class HostTests(unittest.TestCase):
     def test_handler_error_stays_a_failure(self) -> None:
         self.assertEqual(handler_envelope('{"error": "denied"}'), {"ok": False, "error": "denied"})
 
+    def test_catalog_keeps_servers_when_one_connect_fails(self) -> None:
+        live = SimpleNamespace(session=object(), _tools=[
+            SimpleNamespace(name="show-map", description="", meta={"ui": {"resourceUri": "ui://cesium-map/mcp-app.html"}}, annotations={}),
+        ])
+
+        def connected(name: str):
+            if name == "trendtrack":
+                raise TimeoutError("slow")
+            return live
+
+        catalog = list_catalog(allowlist=["trendtrack", "map"], connected=connected)
+        self.assertEqual(catalog["tools"][0]["resourceUri"], "ui://cesium-map/mcp-app.html")
+
 
 if __name__ == "__main__":
     unittest.main()
